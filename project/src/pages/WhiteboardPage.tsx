@@ -62,7 +62,7 @@ export const WhiteboardPage: React.FC = () => {
           <div className="flex items-center justify-between">
             <Link to="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
               <img 
-                src="/public/Dualboard logo.jpg" 
+                src="/Dualboard logo.jpg" 
                 alt="DualBoard Logo" 
                 className="w-10 h-10 sm:w-8 sm:h-8 rounded-lg object-cover flex-shrink-0"
               />
