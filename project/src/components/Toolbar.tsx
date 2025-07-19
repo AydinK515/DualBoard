@@ -166,15 +166,47 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       if (isCollapsed) {
         return `${baseClasses} right-0 top-1/2 -translate-y-1/2 -translate-x-1/2`;
       } else {
-        return `${baseClasses} right-[120px] top-1/2 -translate-y-1/2`;
+        return `${baseClasses} top-1/2 -translate-y-1/2`;
       }
     } else {
       // Arrow on right edge of toolbar (pointing toward center when collapsed, rotated)
       if (isCollapsed) {
         return `${baseClasses} left-0 top-1/2 -translate-y-1/2 translate-x-1/2`;
       } else {
-        return `${baseClasses} left-[120px] top-1/2 -translate-y-1/2`;
+        return `${baseClasses} top-1/2 -translate-y-1/2`;
       }
+    }
+  };
+
+  const getToggleButtonStyle = () => {
+    if (isCollapsed) return {};
+    
+    const scaledOffset = getScaledSize(120); // Base offset of 120px, scaled
+    
+    if (drawingState.tutorAtBottom) {
+      return { right: `${scaledOffset}px` };
+    } else {
+      return { left: `${scaledOffset}px` };
+    }
+  };
+
+  const getColorPickerPosition = () => {
+    const scaledOffset = getScaledSize(140); // Base offset of 140px, scaled
+    const scaledVerticalOffset = getScaledSize(255); // Base vertical offset, scaled
+    
+    if (drawingState.tutorAtBottom) {
+      return {
+        right: `${scaledOffset}px`,
+        top: '50%',
+        transform: `translateY(-${scaledVerticalOffset}px)`,
+      };
+    } else {
+      const scaledPositiveOffset = getScaledSize(30); // Base positive offset, scaled
+      return {
+        left: `${scaledOffset}px`,
+        top: '50%',
+        transform: `translateY(${scaledPositiveOffset}px)`,
+      };
     }
   };
 
@@ -201,10 +233,15 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       {/* Toggle Button */}
       <button
         onClick={onToggleCollapse}
-        className={`${getToggleButtonPosition()} bg-white/95 backdrop-blur-sm border border-gray-200 rounded-full shadow-lg p-2 hover:bg-gray-50 transition-all duration-300 ${!drawingState.tutorAtBottom ? 'rotate-180' : ''}`}
+        className={`${getToggleButtonPosition()} bg-white/95 backdrop-blur-sm border border-gray-200 rounded-full shadow-lg hover:bg-gray-50 transition-all duration-300 ${!drawingState.tutorAtBottom ? 'rotate-180' : ''}`}
+        style={{
+          ...getToggleButtonStyle(),
+          padding: `${getScaledPadding(8)}px`,
+          transform: `${getToggleButtonPosition().includes('translate') ? getToggleButtonPosition().split('translate')[1].split(' ')[0] + ' ' + getToggleButtonPosition().split('translate')[1].split(' ')[1] : ''} scale(${scaleFactor})`,
+        }}
         title={isCollapsed ? "Show Toolbar" : "Hide Toolbar"}
       >
-        <ArrowIcon size={16} className={`text-gray-600 ${!drawingState.tutorAtBottom ? 'rotate-180' : ''}`} />
+        <ArrowIcon size={getScaledSize(16)} className={`text-gray-600 ${!drawingState.tutorAtBottom ? 'rotate-180' : ''}`} />
       </button>
 
       {/* Toolbar */}
@@ -415,16 +452,23 @@ export const Toolbar: React.FC<ToolbarProps> = ({
 
       {/* Color Picker - Positioned completely outside toolbar */}
       {showColorPicker && (
-        <div className={`fixed z-50 bg-white border border-gray-200 rounded-lg shadow-lg p-3 ${
-          drawingState.tutorAtBottom 
-            ? 'right-[140px] top-1/2 -translate-y-full translate-y-[-255px]' // To the left of toolbar, 255px higher
-            : 'left-[140px] top-1/2 translate-y-[30px]' // To the right of toolbar, 30px lower
-        }`}
-        ref={colorPickerRef}>
-          <HexColorPicker 
+        <div 
+          className="fixed z-50 bg-white border border-gray-200 rounded-lg shadow-lg"
+          style={{
+            ...getColorPickerPosition(),
+            padding: `${getScaledPadding(12)}px`,
+            transform: `${getColorPickerPosition().transform} scale(${scaleFactor})`,
+            transformOrigin: 'center',
+          }}
+          ref={colorPickerRef}
+        >
+          <div style={{ width: `${getScaledSize(200)}px`, height: `${getScaledSize(200)}px` }}>
+            <HexColorPicker 
             color={drawingState.currentColor} 
             onChange={onColorChange}
+            style={{ width: '100%', height: '100%' }}
           />
+          </div>
         </div>
       )}
     </>

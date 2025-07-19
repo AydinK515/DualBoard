@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { HelpCircle } from 'lucide-react';
 import { Canvas, CanvasRef } from '../components/Canvas';
 import { Toolbar } from '../components/Toolbar';
 import { RoleIndicator } from '../components/RoleIndicator';
@@ -72,6 +73,14 @@ export const WhiteboardPage: React.FC = () => {
                 </span>
               </div>
             </Link>
+            
+            {/* Help Button */}
+            <button
+              className="w-10 h-10 bg-gray-100 hover:bg-gray-200 border border-gray-200 rounded-lg transition-all duration-200 flex items-center justify-center"
+              title="Help & Instructions"
+            >
+              <HelpCircle size={20} className="text-gray-600" />
+            </button>
           </div>
         </header>
       )}
