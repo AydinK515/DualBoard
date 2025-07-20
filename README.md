@@ -1,11 +1,11 @@
-# DualBoard - Split-Screen Whiteboard for Face-to-Face Tutoring
+# DualBoard - Split-Screen Whiteboard for Face-to-Face Collaboration
 
 ### Purpose & Goal:
-MirrorBoard solves a common problem in face-to-face tutoring and teaching scenarios. When an instructor sits across from a student and draws on a traditional whiteboard or tablet, the student sees everything upside-down and backwards, making it difficult to follow along.
+DualBoard solves a common problem in face-to-face tutoring and teaching scenarios. When an instructor sits across from a student and draws on a traditional whiteboard or tablet, the student sees everything upside-down and backwards, making it difficult to follow along.
 
 ### How It Works:
 
-The tutor draws on the top canvas (Tutor View) using their mouse, stylus, or touch input
+The tutor draws on the bottom canvas (Editor View) using their mouse, stylus, or touch input
 The bottom canvas (Student View) automatically displays a 180-degree rotated mirror of everything drawn above
 This means when the tutor writes "HELLO" normally, the student sees "HELLO" right-side up from their perspective
 ### Key Features:
