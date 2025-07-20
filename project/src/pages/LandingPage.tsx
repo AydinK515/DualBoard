@@ -9,16 +9,25 @@ export const LandingPage: React.FC = () => {
       <header className="bg-white/80 backdrop-blur-sm border-b border-gray-200 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
+            {/* Left side: logo and title */}
             <div className="flex items-center gap-3">
-              <img 
-                src="/Dualboard-logo.jpg" 
-                alt="DualBoard Logo" 
-                className="w-10 h-10 rounded-lg object-cover shadow-sm"
-              />
+              <img src="/Dualboard-logo.jpg" alt="DualBoard Logo" className="w-10 h-10 rounded-lg object-cover shadow-sm" />
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">DualBoard</h1>
+                <h2 className="text-2xl font-bold text-gray-900">DualBoard</h2>
                 <p className="text-sm text-gray-600">Face-to-Face Collaboration</p>
               </div>
+            </div>
+
+            {/* Right side: Blog link */}
+            <div>
+              <a
+                href="https://blog.dualboard.app"
+                target="_self"
+                rel="noopener noreferrer"
+                className="text-gray-700 hover:text-blue-600 font-medium transition"
+              >
+                Blog
+              </a>
             </div>
           </div>
         </div>

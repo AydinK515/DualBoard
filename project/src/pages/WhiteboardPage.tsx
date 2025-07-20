@@ -327,6 +327,10 @@ export const WhiteboardPage: React.FC = () => {
 
   return (
     <div className="h-screen bg-gray-50 flex flex-col overflow-hidden">
+      {/* just for SEO */}
+      <h1 className="sr-only">
+        DualBoard Online Whiteboard for Collaboration, Tutoring, and Learning
+      </h1>
       {/* Header - Hidden in fullscreen */}
       {!drawingState.isFullscreen && (
         <header className="relative bg-white border-b border-gray-200 px-4 sm:px-6 py-4 flex-shrink-0 h-[73px]">
