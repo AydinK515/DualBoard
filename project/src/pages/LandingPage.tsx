@@ -11,7 +11,7 @@ export const LandingPage: React.FC = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <img 
-                src="/Dualboard logo.jpg" 
+                src="/Dualboard-logo.jpg" 
                 alt="DualBoard Logo" 
                 className="w-10 h-10 rounded-lg object-cover shadow-sm"
               />
@@ -55,7 +55,7 @@ export const LandingPage: React.FC = () => {
             <div className="bg-gradient-to-r from-blue-500 to-green-500 h-2"></div>
             <div className="p-4">
               <img 
-                src="/DualBoard demonstration image.jpg" 
+                src="/DualBoard-demonstration-image.jpg" 
                 alt="DualBoard Interactive Dual-Canvas Interface Demonstration" 
                 className="w-full h-auto rounded-xl object-cover"
               />
@@ -87,6 +87,18 @@ export const LandingPage: React.FC = () => {
               <p className="text-gray-600 leading-relaxed">
                 Each person gets their own optimized view while working on the same canvas. 
                 Perfect for tutoring sessions where both participants need clear visibility.
+              </p>
+            </div>
+
+            {/* Feature 6 */}
+            <div className="bg-gradient-to-br from-teal-50 to-teal-100 p-8 rounded-2xl border border-teal-200">
+              <div className="w-12 h-12 bg-teal-500 rounded-xl flex items-center justify-center mb-6">
+                <Zap className="text-white" size={24} />
+              </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-4">Instant Setup</h3>
+              <p className="text-gray-600 leading-relaxed">
+                No registration, no installations, no setup. Just click "Create Whiteboard" 
+                and start collaborating immediately in your browser.
               </p>
             </div>
 
@@ -138,17 +150,7 @@ export const LandingPage: React.FC = () => {
               </p>
             </div>
 
-            {/* Feature 6 */}
-            <div className="bg-gradient-to-br from-teal-50 to-teal-100 p-8 rounded-2xl border border-teal-200">
-              <div className="w-12 h-12 bg-teal-500 rounded-xl flex items-center justify-center mb-6">
-                <Zap className="text-white" size={24} />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-4">Instant Setup</h3>
-              <p className="text-gray-600 leading-relaxed">
-                No registration, no downloads, no setup. Just click "Create Whiteboard" 
-                and start collaborating immediately in your browser.
-              </p>
-            </div>
+
           </div>
         </div>
       </section>
@@ -220,7 +222,7 @@ export const LandingPage: React.FC = () => {
           <div className="flex items-center justify-center mb-8">
             <div className="flex items-center gap-3">
               <img 
-                src="/Dualboard logo.jpg" 
+                src="/Dualboard-logo.jpg" 
                 alt="DualBoard Logo" 
                 className="w-8 h-8 rounded-lg object-cover"
               />

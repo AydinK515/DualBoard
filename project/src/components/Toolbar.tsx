@@ -1,3 +1,4 @@
+//Toolbar.tsx
 import React, { useState, useRef, useEffect } from 'react';
 import { 
   Pen, 
@@ -367,6 +368,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               <div className="grid grid-cols-2 w-full" style={{ gap: `${getScaledGap(4)}px` }}>
                 <button
                   onClick={onToggleFullscreen}
+                  onTouchStart={() => {}}
                   className="rounded-lg bg-indigo-100 text-indigo-700 hover:bg-indigo-200 transition-colors flex items-center justify-center"
                   style={{ 
                     width: `${getScaledSize(36)}px`, 
