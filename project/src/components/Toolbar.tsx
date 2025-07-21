@@ -179,17 +179,20 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     }
   };
 
+
   const getToggleButtonStyle = () => {
-    if (isCollapsed) return {};
-    
-    const scaledOffset = getScaledSize(120); // Base offset of 120px, scaled
-    
-    if (drawingState.tutorAtBottom) {
-      return { right: `${scaledOffset}px` };
-    } else {
-      return { left: `${scaledOffset}px` };
-    }
-  };
+      if (isCollapsed) return {};
+      
+      const scaledOffset = getScaledSize(120); // Base offset of 120px, scaled
+      // Bandaid fix: move arrow more left as toolbar shrinks
+      const shrinkageAdjustment = (1 - scaleFactor) * 60; // Move left by up to 60px when fully shrunk
+      
+      if (drawingState.tutorAtBottom) {
+        return { right: `${scaledOffset + shrinkageAdjustment}px` };
+      } else {
+        return { left: `${scaledOffset + shrinkageAdjustment}px` };
+      }
+    };
 
   const getColorPickerPosition = () => {
     const scaledOffset = getScaledSize(140); // Base offset of 140px, scaled
@@ -368,7 +371,6 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               <div className="grid grid-cols-2 w-full" style={{ gap: `${getScaledGap(4)}px` }}>
                 <button
                   onClick={onToggleFullscreen}
-                  onTouchStart={() => {}}
                   className="rounded-lg bg-indigo-100 text-indigo-700 hover:bg-indigo-200 transition-colors flex items-center justify-center"
                   style={{ 
                     width: `${getScaledSize(36)}px`, 

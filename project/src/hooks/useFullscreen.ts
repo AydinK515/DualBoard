@@ -1,12 +1,7 @@
 // useFullscreen.ts
 import { useState, useEffect, useCallback } from 'react';
 
-// Check if device is iOS
-const isIOS = () => {
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
-};
-
-// Check if device is mobile
+// Check if device is mobile (tablets and phones)
 const isMobile = () => {
   return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 };
@@ -23,7 +18,7 @@ const isFullscreenSupported = () => {
 
 export const useFullscreen = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [isSimulatedFullscreen, setIsSimulatedFullscreen] = useState(false);
+  const [isMobileFullscreen, setIsMobileFullscreen] = useState(false);
 
   const requestFullscreenWithFallback = async (element: HTMLElement) => {
     // Try different fullscreen methods in order of preference
@@ -41,9 +36,16 @@ export const useFullscreen = () => {
   };
 
   const enterFullscreen = useCallback(async () => {
-    // Only use simulated fullscreen if the API is truly not supported
+    // On mobile devices, ALWAYS use mobile fullscreen (hide header/footer)
+    // Never use real fullscreen API on mobile, even if supported
+    if (isMobile()) {
+      setIsMobileFullscreen(true);
+      return;
+    }
+
+    // On desktop, use real fullscreen API
     if (!isFullscreenSupported()) {
-      setIsSimulatedFullscreen(true);
+      console.warn('Fullscreen API not supported on this desktop browser');
       return;
     }
 
@@ -52,21 +54,17 @@ export const useFullscreen = () => {
       await requestFullscreenWithFallback(element);
     } catch (error) {
       console.error('Error entering fullscreen:', error);
-      // On mobile, the error might be due to user gesture requirements
-      // Try one more time with a slight delay, then fallback
-      setTimeout(() => {
-        setIsSimulatedFullscreen(true);
-      }, 100);
     }
   }, []);
 
   const exitFullscreen = useCallback(async () => {
-    // Exit simulated fullscreen first
-    if (isSimulatedFullscreen) {
-      setIsSimulatedFullscreen(false);
+    // Exit mobile fullscreen
+    if (isMobileFullscreen) {
+      setIsMobileFullscreen(false);
       return;
     }
 
+    // Exit real fullscreen on desktop
     try {
       if (document.exitFullscreen) {
         await document.exitFullscreen();
@@ -80,20 +78,23 @@ export const useFullscreen = () => {
     } catch (error) {
       console.error('Error exiting fullscreen:', error);
     }
-  }, [isSimulatedFullscreen]);
+  }, [isMobileFullscreen]);
 
   const toggleFullscreen = useCallback(async () => {
-    const currentFullscreen = isFullscreen || isSimulatedFullscreen;
+    const currentFullscreen = isFullscreen || isMobileFullscreen;
     
     if (currentFullscreen) {
       await exitFullscreen();
     } else {
       await enterFullscreen();
     }
-  }, [isFullscreen, isSimulatedFullscreen, enterFullscreen, exitFullscreen]);
+  }, [isFullscreen, isMobileFullscreen, enterFullscreen, exitFullscreen]);
 
-  // Handle native fullscreen changes
+  // Handle native fullscreen changes (desktop only)
   useEffect(() => {
+    // Only set up real fullscreen listeners on desktop
+    if (isMobile()) return;
+
     const handleFullscreenChange = () => {
       const fullscreenElement = 
         document.fullscreenElement ||
@@ -118,50 +119,15 @@ export const useFullscreen = () => {
     };
   }, []);
 
-  // Add viewport meta tag manipulation for mobile
-  useEffect(() => {
-    if (isSimulatedFullscreen && isMobile()) {
-      // Store original viewport
-      const originalViewport = document.querySelector('meta[name="viewport"]');
-      const originalContent = originalViewport?.getAttribute('content') || '';
-      
-      // Set viewport for fullscreen experience
-      if (originalViewport) {
-        originalViewport.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
-      }
-      
-      // Prevent scrolling
-      document.body.style.overflow = 'hidden';
-      document.documentElement.style.overflow = 'hidden';
-      
-      // Add fullscreen styles
-      document.documentElement.style.height = '100vh';
-      document.body.style.height = '100vh';
-      
-      return () => {
-        // Restore original viewport
-        if (originalViewport) {
-          originalViewport.setAttribute('content', originalContent);
-        }
-        
-        // Restore scrolling
-        document.body.style.overflow = '';
-        document.documentElement.style.overflow = '';
-        document.documentElement.style.height = '';
-        document.body.style.height = '';
-      };
-    }
-  }, [isSimulatedFullscreen]);
-
   // Return combined fullscreen state
-  const combinedIsFullscreen = isFullscreen || isSimulatedFullscreen;
+  const combinedIsFullscreen = isFullscreen || isMobileFullscreen;
 
   return {
     isFullscreen: combinedIsFullscreen,
     toggleFullscreen,
     enterFullscreen,
     exitFullscreen,
-    isSimulatedFullscreen, // Expose this for debugging if needed
+    isMobileFullscreen, // Expose this for debugging if needed
     isNativeFullscreen: isFullscreen,
   };
 };

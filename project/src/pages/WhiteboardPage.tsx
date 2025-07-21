@@ -1,5 +1,5 @@
 //WhiteboardPage.tsx
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useCallback, useMemo, memo } from 'react';
 import { Link } from 'react-router-dom';
 import { HelpCircle, X, MessageCircle, Send, ArrowLeft } from 'lucide-react';
 import { Canvas, CanvasRef } from '../components/Canvas';
@@ -11,20 +11,21 @@ import { useFullscreen } from '../hooks/useFullscreen';
 import { useCanvasInteractions } from '../hooks/useCanvasInteractions';
 import { exportCanvas } from '../utils/export';
 
-// Inline FeedbackModal component
+// Memoized FeedbackModal component with optimized state management
 interface FeedbackModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose }) => {
+const FeedbackModal = memo<FeedbackModalProps>(({ isOpen, onClose }) => {
   const [feedbackType, setFeedbackType] = useState<'help' | 'feedback' | null>(null);
   const [message, setMessage] = useState('');
   const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Memoized form submission handler
+  const handleSubmit = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     
@@ -36,10 +37,9 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose }) => {
       
       // Add email for reply-to if provided
       if (email.trim()) {
-        formData.append('email', email.trim()); // Use 'email' as field name
-        formData.append('_replyto', email.trim()); // And also set _replyto
+        formData.append('email', email.trim());
+        formData.append('_replyto', email.trim());
       }
-      
       
       const response = await fetch('https://formsubmit.co/e2a2fe2e268aea3e5e2fbc045291d111', {
         method: 'POST',
@@ -60,25 +60,44 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose }) => {
       }, 2000);
     } catch (error) {
       console.error('Error submitting feedback:', error);
-      // You might want to show an error message to the user here
     } finally {
       setIsSubmitting(false);
     }
-  };
+  }, [message, email, feedbackType, onClose]);
 
-  const handleClose = () => {
+  // Optimized close handler that resets state
+  const handleClose = useCallback(() => {
     setMessage('');
     setEmail('');
     setIsSubmitted(false);
     setFeedbackType(null);
     onClose();
-  };
+  }, [onClose]);
 
-  const handleBack = () => {
+  // Memoized back handler
+  const handleBack = useCallback(() => {
     setFeedbackType(null);
     setMessage('');
     setEmail('');
-  };
+  }, []);
+
+  // Memoized feedback type handlers
+  const handleHelpClick = useCallback(() => setFeedbackType('help'), []);
+  const handleFeedbackClick = useCallback(() => setFeedbackType('feedback'), []);
+
+  // Memoized input handlers
+  const handleEmailChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setEmail(e.target.value);
+  }, []);
+
+  const handleMessageChange = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setMessage(e.target.value);
+  }, []);
+
+  // Memoized validation
+  const isFormValid = useMemo(() => {
+    return !isSubmitting && message.trim() && (feedbackType !== 'help' || email.trim());
+  }, [isSubmitting, message, feedbackType, email]);
 
   if (!isOpen) return null;
 
@@ -145,7 +164,7 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose }) => {
             // Type Selection Screen
             <div className="space-y-3">
               <button
-                onClick={() => setFeedbackType('help')}
+                onClick={handleHelpClick}
                 className="w-full p-4 text-left border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-all group"
               >
                 <div className="flex items-center gap-3">
@@ -160,7 +179,7 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose }) => {
               </button>
               
               <button
-                onClick={() => setFeedbackType('feedback')}
+                onClick={handleFeedbackClick}
                 className="w-full p-4 text-left border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-all group"
               >
                 <div className="flex items-center gap-3">
@@ -191,9 +210,9 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose }) => {
                   id="email"
                   name="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={handleEmailChange}
                   required={feedbackType === 'help'}
-                  placeholder={feedbackType === 'help' ? 'your@email.com' : 'your@email.com'}
+                  placeholder="your@email.com"
                   className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all placeholder-gray-400"
                   disabled={isSubmitting}
                 />
@@ -209,11 +228,11 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose }) => {
                   id="feedback"
                   name="message"
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={handleMessageChange}
                   required
                   placeholder={
                     feedbackType === 'help' 
-                      ? 'Describe what you\’re trying to do (or what\’s confusing), plus any errors or steps you\’ve tried.'
+                      ? 'Describe what you\'re trying to do (or what\'s confusing), plus any errors or steps you\'ve tried.'
                       : 'Tell us what you think about DualBoard. What features would you like to see? Any bugs or issues you\'ve encountered?'
                   }
                   className="w-full h-32 p-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all placeholder-gray-400"
@@ -232,7 +251,7 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose }) => {
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting || !message.trim() || (feedbackType === 'help' && !email.trim())}
+                  disabled={!isFormValid}
                   className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed rounded-lg transition-colors flex items-center gap-2"
                 >
                   {isSubmitting ? (
@@ -254,7 +273,122 @@ const FeedbackModal: React.FC<FeedbackModalProps> = ({ isOpen, onClose }) => {
       </div>
     </div>
   );
-};
+});
+
+FeedbackModal.displayName = 'FeedbackModal';
+
+// Memoized Header component
+interface HeaderProps {
+  onFeedbackOpen: () => void;
+}
+
+const Header = memo<HeaderProps>(({ onFeedbackOpen }) => (
+  <header className="relative bg-white border-b border-gray-200 px-4 sm:px-6 py-4 flex-shrink-0 h-[73px]">
+    <div className="flex items-center justify-between">
+      <Link to="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+        <img 
+          src="/Dualboard-logo.jpg" 
+          alt="DualBoard Logo" 
+          className="w-10 h-10 sm:w-8 sm:h-8 rounded-lg object-cover flex-shrink-0"
+        />
+        <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3 min-w-0">
+          <h1 className="text-lg sm:text-xl font-semibold text-gray-900 truncate">DualBoard</h1>
+          <span className="text-xs sm:text-sm text-gray-500 bg-gray-100 px-2 py-0.5 sm:py-1 rounded whitespace-nowrap leading-tight">
+            Face-to-Face Collaboration
+          </span>
+        </div>
+      </Link>
+      
+      {/* Feedback Toggle Button */}
+      <button
+        className="w-10 h-10 bg-gray-100 hover:bg-gray-200 border border-gray-200 rounded-lg transition-all duration-200 flex items-center justify-center"
+        title="Send Feedback"
+        onClick={onFeedbackOpen}
+      >
+        <HelpCircle size={20} className="text-gray-600" />
+      </button>
+    </div>
+  </header>
+));
+
+Header.displayName = 'Header';
+
+// Memoized Footer component
+interface FooterProps {
+  drawingState: any;
+}
+
+const Footer = memo<FooterProps>(({ drawingState }) => (
+  <footer className="bg-white border-t border-gray-200 px-4 sm:px-6 py-3 flex-shrink-0 h-[49px]">
+    <div className="flex items-center justify-between text-xs sm:text-sm text-gray-500">
+      <div className="flex items-center gap-2 sm:gap-4 overflow-hidden">
+        <span className="whitespace-nowrap">Tool: <span className="font-medium capitalize">{drawingState.currentTool}</span></span>
+        <span className="hidden sm:inline whitespace-nowrap">Color: <span className="font-medium">{drawingState.currentColor}</span></span>
+        <span className="hidden md:inline whitespace-nowrap">Width: <span className="font-medium">{drawingState.currentWidth}px</span></span>
+      </div>
+      <div className="flex items-center gap-2 sm:gap-4 overflow-hidden">
+        <span className="hidden sm:inline whitespace-nowrap">Grid: <span className="font-medium">{drawingState.showGrid ? 'On' : 'Off'}</span></span>
+        <span className="whitespace-nowrap">Editor: <span className="font-medium">{drawingState.tutorAtBottom ? 'Bottom' : 'Top'}</span></span>
+      </div>
+    </div>
+  </footer>
+));
+
+Footer.displayName = 'Footer';
+
+// Memoized CanvasSection component
+interface CanvasSectionProps {
+  canvasRef: React.RefObject<CanvasRef>;
+  drawingState: any;
+  isRotated: boolean;
+  disabled: boolean;
+  transform: any;
+  onTransformChange: (transform: any) => void;
+  onStartDrawing?: (e: any) => void;
+  onContinueDrawing?: (e: any) => void;
+  onEndDrawing?: (e: any) => void;
+  role: 'editor' | 'viewer';
+  tutorAtBottom: boolean;
+  canvasHeight: string;
+  isTopCanvas?: boolean;
+}
+
+const CanvasSection = memo<CanvasSectionProps>(({
+  canvasRef,
+  drawingState,
+  isRotated,
+  disabled,
+  transform,
+  onTransformChange,
+  onStartDrawing,
+  onContinueDrawing,
+  onEndDrawing,
+  role,
+  tutorAtBottom,
+  canvasHeight,
+  isTopCanvas = false
+}) => (
+  <div className={`relative ${isTopCanvas ? 'border-b border-gray-300' : ''}`} style={{ height: canvasHeight }}>
+    <Canvas
+      ref={canvasRef}
+      drawingState={drawingState}
+      isRotated={isRotated}
+      disabled={disabled}
+      transform={transform}
+      onTransformChange={onTransformChange}
+      onStartDrawing={onStartDrawing}
+      onContinueDrawing={onContinueDrawing}
+      onEndDrawing={onEndDrawing}
+    />
+    
+    <RoleIndicator 
+      role={role}
+      tutorAtBottom={tutorAtBottom}
+    />
+  </div>
+));
+
+CanvasSection.displayName = 'CanvasSection';
 
 export const WhiteboardPage: React.FC = () => {
   const [isToolbarCollapsed, setIsToolbarCollapsed] = useState(false);
@@ -281,17 +415,47 @@ export const WhiteboardPage: React.FC = () => {
   const tutorCanvasRef = useRef<CanvasRef>(null);
   const studentCanvasRef = useRef<CanvasRef>(null);
 
-  // Sync fullscreen state
-  React.useEffect(() => {
-    setFullscreen(isFullscreen);
-  }, [isFullscreen, setFullscreen]);
+  // Memoized height calculations
+  const heightCalculations = useMemo(() => {
+    const headerHeight = drawingState.isFullscreen ? 0 : 73;
+    const footerHeight = drawingState.isFullscreen ? 0 : 49;
+    const availableHeight = `calc(100vh - ${headerHeight + footerHeight}px)`;
+    const canvasHeight = `calc((100vh - ${headerHeight + footerHeight}px) / 2)`;
+    
+    return { availableHeight, canvasHeight };
+  }, [drawingState.isFullscreen]);
 
+  // Memoized event handlers
+  const handleToggleToolbar = useCallback(() => {
+    setIsToolbarCollapsed(!isToolbarCollapsed);
+  }, [isToolbarCollapsed]);
 
+  const handleFeedbackModalOpen = useCallback(() => {
+    setShowFeedbackModal(true);
+  }, []);
+
+  const handleFeedbackModalClose = useCallback(() => {
+    setShowFeedbackModal(false);
+  }, []);
+
+  const handleExport = useCallback(() => {
+    const canvas = tutorCanvasRef.current?.getCanvas();
+    if (canvas) {
+      const timestamp = new Date().toISOString().split('T')[0];
+      exportCanvas(canvas, `dualboard-${timestamp}`);
+    }
+  }, []);
+
+  // Optimized fullscreen sync effect
   React.useEffect(() => {
-  // Listen for orientation changes on mobile to handle fullscreen better
-  const handleOrientationChange = () => {
+    if (drawingState.isFullscreen !== isFullscreen) {
+      setFullscreen(isFullscreen);
+    }
+  }, [isFullscreen, drawingState.isFullscreen, setFullscreen]);
+
+  // Optimized orientation change handler
+  const handleOrientationChange = useCallback(() => {
     if (drawingState.isFullscreen) {
-      // Small delay to let orientation change complete
       setTimeout(() => {
         const fullscreenElement = document.fullscreenElement || 
           (document as any).webkitFullscreenElement ||
@@ -299,109 +463,122 @@ export const WhiteboardPage: React.FC = () => {
           (document as any).msFullscreenElement;
         
         if (!fullscreenElement) {
-          // Try to re-enter fullscreen after orientation change
           toggleFullscreen();
         }
       }, 500);
     }
-  };
+  }, [drawingState.isFullscreen, toggleFullscreen]);
 
+  React.useEffect(() => {
     window.addEventListener('orientationchange', handleOrientationChange);
     return () => window.removeEventListener('orientationchange', handleOrientationChange);
-  }, [drawingState.isFullscreen, toggleFullscreen]);
-  
-  
-  const handleExport = () => {
-    const canvas = tutorCanvasRef.current?.getCanvas();
-    if (canvas) {
-      const timestamp = new Date().toISOString().split('T')[0];
-      exportCanvas(canvas, `dualboard-${timestamp}`);
-    }
-  };
+  }, [handleOrientationChange]);
 
-  // Calculate exact heights to prevent scrolling
-  const headerHeight = drawingState.isFullscreen ? 0 : 73; // Approximate header height
-  const footerHeight = drawingState.isFullscreen ? 0 : 49; // Approximate footer height
-  const availableHeight = `calc(100vh - ${headerHeight + footerHeight}px)`;
-  const canvasHeight = `calc((100vh - ${headerHeight + footerHeight}px) / 2)`;
+  // Memoized drawing handlers for student canvas
+  const studentDrawingHandlers = useMemo(() => {
+    if (drawingState.tutorAtBottom) {
+      return {
+        onStartDrawing: undefined,
+        onContinueDrawing: undefined,
+        onEndDrawing: undefined
+      };
+    }
+    return {
+      onStartDrawing: startDrawing,
+      onContinueDrawing: continueDrawing,
+      onEndDrawing: endDrawing
+    };
+  }, [drawingState.tutorAtBottom, startDrawing, continueDrawing, endDrawing]);
+
+  // Memoized drawing handlers for tutor canvas
+  const tutorDrawingHandlers = useMemo(() => {
+    if (drawingState.tutorAtBottom) {
+      return {
+        onStartDrawing: startDrawing,
+        onContinueDrawing: continueDrawing,
+        onEndDrawing: endDrawing
+      };
+    }
+    return {
+      onStartDrawing: undefined,
+      onContinueDrawing: undefined,
+      onEndDrawing: undefined
+    };
+  }, [drawingState.tutorAtBottom, startDrawing, continueDrawing, endDrawing]);
+
+  // Memoized toolbar props
+  const toolbarProps = useMemo(() => ({
+    drawingState,
+    isCollapsed: isToolbarCollapsed,
+    onToggleCollapse: handleToggleToolbar,
+    onToolChange: setTool,
+    onColorChange: setColor,
+    onWidthChange: setWidth,
+    onUndo: undo,
+    onRedo: redo,
+    onClear: clearCanvas,
+    onExport: handleExport,
+    onToggleFullscreen: toggleFullscreen,
+  }), [
+    drawingState,
+    isToolbarCollapsed,
+    handleToggleToolbar,
+    setTool,
+    setColor,
+    setWidth,
+    undo,
+    redo,
+    clearCanvas,
+    handleExport,
+    toggleFullscreen
+  ]);
 
   return (
     <div className="h-screen bg-gray-50 flex flex-col overflow-hidden">
-      {/* just for SEO */}
+      {/* SEO heading */}
       <h1 className="sr-only">
         DualBoard Online Whiteboard for Collaboration, Tutoring, and Learning
       </h1>
+      
       {/* Header - Hidden in fullscreen */}
       {!drawingState.isFullscreen && (
-        <header className="relative bg-white border-b border-gray-200 px-4 sm:px-6 py-4 flex-shrink-0 h-[73px]">
-          <div className="flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-              <img 
-                src="/Dualboard-logo.jpg" 
-                alt="DualBoard Logo" 
-                className="w-10 h-10 sm:w-8 sm:h-8 rounded-lg object-cover flex-shrink-0"
-              />
-              <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3 min-w-0">
-                <h1 className="text-lg sm:text-xl font-semibold text-gray-900 truncate">DualBoard</h1>
-                <span className="text-xs sm:text-sm text-gray-500 bg-gray-100 px-2 py-0.5 sm:py-1 rounded whitespace-nowrap leading-tight">
-                  Face-to-Face Collaboration
-                </span>
-              </div>
-            </Link>
-            
-            {/* Feedback Toggle Button */}
-            <button
-              className="w-10 h-10 bg-gray-100 hover:bg-gray-200 border border-gray-200 rounded-lg transition-all duration-200 flex items-center justify-center"
-              title="Send Feedback"
-              onClick={() => setShowFeedbackModal(true)}
-            >
-              <HelpCircle size={20} className="text-gray-600" />
-            </button>
-          </div>
-        </header>
+        <Header onFeedbackOpen={handleFeedbackModalOpen} />
       )}
 
       {/* Main Canvas Area - Takes remaining space */}
-      <div className="flex flex-col relative" style={{ height: availableHeight }}>
+      <div className="flex flex-col relative" style={{ height: heightCalculations.availableHeight }}>
         {/* Student Canvas (Top half) */}
-        <div className="relative border-b border-gray-300" style={{ height: canvasHeight }}>
-          <Canvas
-            ref={studentCanvasRef}
-            drawingState={drawingState}
-            isRotated={true}
-            disabled={drawingState.tutorAtBottom}
-            transform={transform}
-            onTransformChange={setTransform}
-            onStartDrawing={drawingState.tutorAtBottom ? undefined : startDrawing}
-            onContinueDrawing={drawingState.tutorAtBottom ? undefined : continueDrawing}
-            onEndDrawing={drawingState.tutorAtBottom ? undefined : endDrawing}
-          />
-          
-          <RoleIndicator 
-            role={drawingState.tutorAtBottom ? 'viewer' : 'editor'}
-            tutorAtBottom={drawingState.tutorAtBottom}
-          />
-        </div>
+        <CanvasSection
+          canvasRef={studentCanvasRef}
+          drawingState={drawingState}
+          isRotated={true}
+          disabled={drawingState.tutorAtBottom}
+          transform={transform}
+          onTransformChange={setTransform}
+          onStartDrawing={studentDrawingHandlers.onStartDrawing}
+          onContinueDrawing={studentDrawingHandlers.onContinueDrawing}
+          onEndDrawing={studentDrawingHandlers.onEndDrawing}
+          role={drawingState.tutorAtBottom ? 'viewer' : 'editor'}
+          tutorAtBottom={drawingState.tutorAtBottom}
+          canvasHeight={heightCalculations.canvasHeight}
+          isTopCanvas={true}
+        />
 
         {/* Tutor Canvas (Bottom half) */}
-        <div className="relative" style={{ height: canvasHeight }}>
-          <Canvas
-            ref={tutorCanvasRef}
-            drawingState={drawingState}
-            isRotated={false}
-            disabled={!drawingState.tutorAtBottom}
-            transform={transform}
-            onTransformChange={setTransform}
-            onStartDrawing={drawingState.tutorAtBottom ? startDrawing : undefined}
-            onContinueDrawing={drawingState.tutorAtBottom ? continueDrawing : undefined}
-            onEndDrawing={drawingState.tutorAtBottom ? endDrawing : undefined}
-          />
-          
-          <RoleIndicator 
-            role={drawingState.tutorAtBottom ? 'editor' : 'viewer'}
-            tutorAtBottom={drawingState.tutorAtBottom}
-          />
-        </div>
+        <CanvasSection
+          canvasRef={tutorCanvasRef}
+          drawingState={drawingState}
+          isRotated={false}
+          disabled={!drawingState.tutorAtBottom}
+          transform={transform}
+          onTransformChange={setTransform}
+          onStartDrawing={tutorDrawingHandlers.onStartDrawing}
+          onContinueDrawing={tutorDrawingHandlers.onContinueDrawing}
+          onEndDrawing={tutorDrawingHandlers.onEndDrawing}
+          role={drawingState.tutorAtBottom ? 'editor' : 'viewer'}
+          tutorAtBottom={drawingState.tutorAtBottom}
+          canvasHeight={heightCalculations.canvasHeight}
+        />
 
         {/* Centered Flip Button */}
         <FlipButton onFlipRoles={flipRoles} />
@@ -409,34 +586,14 @@ export const WhiteboardPage: React.FC = () => {
         {/* Toolbar - positioned based on current editor */}
         {!drawingState.tutorAtBottom && (
           <Toolbar
-            drawingState={drawingState}
-            isCollapsed={isToolbarCollapsed}
-            onToggleCollapse={() => setIsToolbarCollapsed(!isToolbarCollapsed)}
-            onToolChange={setTool}
-            onColorChange={setColor}
-            onWidthChange={setWidth}
-            onUndo={undo}
-            onRedo={redo}
-            onClear={clearCanvas}
-            onExport={handleExport}
-            onToggleFullscreen={toggleFullscreen}
+            {...toolbarProps}
             isRotated={true}
           />
         )}
         
         {drawingState.tutorAtBottom && (
           <Toolbar
-            drawingState={drawingState}
-            isCollapsed={isToolbarCollapsed}
-            onToggleCollapse={() => setIsToolbarCollapsed(!isToolbarCollapsed)}
-            onToolChange={setTool}
-            onColorChange={setColor}
-            onWidthChange={setWidth}
-            onUndo={undo}
-            onRedo={redo}
-            onClear={clearCanvas}
-            onExport={handleExport}
-            onToggleFullscreen={toggleFullscreen}
+            {...toolbarProps}
             isRotated={false}
           />
         )}
@@ -444,25 +601,13 @@ export const WhiteboardPage: React.FC = () => {
 
       {/* Footer - Hidden in fullscreen */}
       {!drawingState.isFullscreen && (
-        <footer className="bg-white border-t border-gray-200 px-4 sm:px-6 py-3 flex-shrink-0 h-[49px]">
-          <div className="flex items-center justify-between text-xs sm:text-sm text-gray-500">
-            <div className="flex items-center gap-2 sm:gap-4 overflow-hidden">
-              <span className="whitespace-nowrap">Tool: <span className="font-medium capitalize">{drawingState.currentTool}</span></span>
-              <span className="hidden sm:inline whitespace-nowrap">Color: <span className="font-medium">{drawingState.currentColor}</span></span>
-              <span className="hidden md:inline whitespace-nowrap">Width: <span className="font-medium">{drawingState.currentWidth}px</span></span>
-            </div>
-            <div className="flex items-center gap-2 sm:gap-4 overflow-hidden">
-              <span className="hidden sm:inline whitespace-nowrap">Grid: <span className="font-medium">{drawingState.showGrid ? 'On' : 'Off'}</span></span>
-              <span className="whitespace-nowrap">Editor: <span className="font-medium">{drawingState.tutorAtBottom ? 'Bottom' : 'Top'}</span></span>
-            </div>
-          </div>
-        </footer>
+        <Footer drawingState={drawingState} />
       )}
 
       {/* Feedback Modal */}
       <FeedbackModal
         isOpen={showFeedbackModal}
-        onClose={() => setShowFeedbackModal(false)}
+        onClose={handleFeedbackModalClose}
       />
     </div>
   );
