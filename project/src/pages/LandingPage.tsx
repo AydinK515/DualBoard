@@ -228,7 +228,7 @@ export const LandingPage: React.FC = () => {
       {/* Footer */}
       <footer className="bg-gray-900 text-white py-12">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="flex items-center justify-center mb-8">
+          <div className="flex items-center justify-center mb-4">
             <div className="flex items-center gap-3">
               <img 
                 src="/Dualboard-logo.jpg" 
@@ -241,9 +241,28 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
           </div>
-          
-          <div className="text-center text-gray-400">
-            <p>&copy; 2025 DualBoard. Built for better collaboration.</p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="text-center sm:text-left text-gray-400 text-sm">
+              <p>&copy; 2025 DualBoard. Built for better collaboration.</p>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <Link to="/terms" className="text-gray-300 hover:text-white text-sm">
+                Terms of Service
+              </Link>
+              <Link to="/privacy" className="text-gray-300 hover:text-white text-sm">
+                Privacy Policy
+              </Link>
+              <a
+                href="https://blog.dualboard.app"
+                target="_self"
+                rel="noopener noreferrer"
+                className="text-gray-300 hover:text-white text-sm"
+              >
+                Blog
+              </a>
+            </div>
           </div>
         </div>
       </footer>
