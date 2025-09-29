@@ -244,9 +244,11 @@ export const Canvas = forwardRef<CanvasRef, CanvasProps>(({
   }, [redraw]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
     const container = containerRef.current;
-    if (!canvas || !container) return;
+    if (!container) return;
+
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
     const resizeCanvas = () => {
       canvas.width = container.clientWidth;
@@ -255,10 +257,15 @@ export const Canvas = forwardRef<CanvasRef, CanvasProps>(({
     };
 
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
+
+    const observer = new ResizeObserver(() => {
+      resizeCanvas();
+    });
+
+    observer.observe(container);
 
     return () => {
-      window.removeEventListener('resize', resizeCanvas);
+      observer.disconnect();
     };
   }, [redraw]);
 
