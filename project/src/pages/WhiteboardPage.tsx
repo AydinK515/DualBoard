@@ -418,7 +418,7 @@ export const WhiteboardPage: React.FC = () => {
   // Memoized height calculations
   const heightCalculations = useMemo(() => {
     const headerHeight = drawingState.isFullscreen ? 0 : 73;
-    const footerHeight = drawingState.isFullscreen ? 0 : 49;
+    const footerHeight = drawingState.isFullscreen ? 0 : 0; //the second number used to be 49, but I decided to change it to 0 to get rid of the footer (I think it looks better)
     const availableHeight = `calc(100vh - ${headerHeight + footerHeight}px)`;
     const canvasHeight = `calc((100vh - ${headerHeight + footerHeight}px) / 2)`;
     
