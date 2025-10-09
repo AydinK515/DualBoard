@@ -78,7 +78,7 @@ export const Canvas = forwardRef<CanvasRef, CanvasProps>(({
     const endY = gridExtent;
 
     ctx.save();
-    ctx.strokeStyle = '#e5e7eb';
+    ctx.strokeStyle = '#d0d1d4ff';
     ctx.lineWidth = 0.5;
     ctx.globalAlpha = 0.5;
 
@@ -130,60 +130,107 @@ export const Canvas = forwardRef<CanvasRef, CanvasProps>(({
     ctx.strokeStyle = shape.color;
     ctx.lineWidth = shape.width;
 
-    const width = shape.endPoint.x - shape.startPoint.x;
-    const height = shape.endPoint.y - shape.startPoint.y;
+    const rectWidth = shape.endPoint.x - shape.startPoint.x;
+    const rectHeight = shape.endPoint.y - shape.startPoint.y;
 
     switch (shape.type) {
       case 'rectangle':
-        ctx.strokeRect(shape.startPoint.x, shape.startPoint.y, width, height);
+        ctx.strokeRect(shape.startPoint.x, shape.startPoint.y, rectWidth, rectHeight);
         break;
+
       case 'ellipse':
         ctx.beginPath();
         ctx.ellipse(
-          shape.startPoint.x + width / 2,
-          shape.startPoint.y + height / 2,
-          Math.abs(width / 2),
-          Math.abs(height / 2),
+          shape.startPoint.x + rectWidth / 2,
+          shape.startPoint.y + rectHeight / 2,
+          Math.abs(rectWidth / 2),
+          Math.abs(rectHeight / 2),
           0,
           0,
           2 * Math.PI
         );
         ctx.stroke();
         break;
+
       case 'line':
         ctx.beginPath();
         ctx.moveTo(shape.startPoint.x, shape.startPoint.y);
         ctx.lineTo(shape.endPoint.x, shape.endPoint.y);
         ctx.stroke();
         break;
-      case 'arrow':
-        // Draw line
-        ctx.beginPath();
-        ctx.moveTo(shape.startPoint.x, shape.startPoint.y);
-        ctx.lineTo(shape.endPoint.x, shape.endPoint.y);
-        ctx.stroke();
 
-        // Draw arrowhead
-        const angle = Math.atan2(height, width);
-        const arrowLength = Math.max(15, shape.width * 3); // Scale with line width
-        const arrowAngle = Math.PI / 6; // 30 degrees
+      case 'arrow':
+        const { startPoint: s, endPoint: t } = shape;
+        const dx = t.x - s.x;
+        const dy = t.y - s.y;
+        if (dx === 0 && dy === 0) break;
+
+        ctx.fillStyle = shape.color;
+
+        const angle = Math.atan2(dy, dx);
+        const ux = Math.cos(angle);
+        const uy = Math.sin(angle);
+
+        const thickness = Math.max(6, shape.width);
+        const half = thickness / 2;
+
+        const baseLen = Math.max(18, shape.width * 3);
+        const armLen = baseLen * 1.1; 
+        const forwardExt = baseLen * 0.17;
+
+        const angles = [angle + Math.PI / 4, angle - Math.PI / 4];
+
+        function drawArm(tipX: number, tipY: number, armAngle: number, length: number, extendForward = 0) {
+          const dirX = Math.cos(armAngle);
+          const dirY = Math.sin(armAngle);
+
+          const startX = tipX + dirX * extendForward;
+          const startY = tipY + dirY * extendForward;
+          const endX = startX - dirX * length;
+          const endY = startY - dirY * length;
+
+          const nx = -dirY * half;
+          const ny = dirX * half;
+
+          ctx.beginPath();
+          ctx.moveTo(startX + nx, startY + ny);
+          ctx.lineTo(startX - nx, startY - ny);
+          ctx.lineTo(endX - nx, endY - ny);
+          ctx.lineTo(endX + nx, endY + ny);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        const dirA = { x: Math.cos(angles[0]), y: Math.sin(angles[0]) };
+        const dirB = { x: Math.cos(angles[1]), y: Math.sin(angles[1]) };
+        const upwardIndex = dirA.y < dirB.y ? 0 : 1;
+
+        // extended arm is slightly longer
+        drawArm(t.x, t.y, angles[upwardIndex], armLen * 1, forwardExt); // upward/extended arm
+        drawArm(t.x, t.y, angles[1 - upwardIndex], armLen * 0.85);           // other arm slightly shorter
+
+        const stemTrim = Math.min(baseLen * 0.18, 12);
+        const stemEndX = t.x - ux * stemTrim;
+        const stemEndY = t.y - uy * stemTrim;
+
+        const nxStem = -uy * half;
+        const nyStem = ux * half;
+
         ctx.beginPath();
-        ctx.moveTo(shape.endPoint.x, shape.endPoint.y);
-        ctx.lineTo(
-          shape.endPoint.x - arrowLength * Math.cos(angle - arrowAngle),
-          shape.endPoint.y - arrowLength * Math.sin(angle - arrowAngle)
-        );
-        ctx.moveTo(shape.endPoint.x, shape.endPoint.y);
-        ctx.lineTo(
-          shape.endPoint.x - arrowLength * Math.cos(angle + arrowAngle),
-          shape.endPoint.y - arrowLength * Math.sin(angle + arrowAngle)
-        );
-        ctx.stroke();
+        ctx.moveTo(s.x + nxStem, s.y + nyStem);
+        ctx.lineTo(s.x - nxStem, s.y - nyStem);
+        ctx.lineTo(stemEndX - nxStem, stemEndY - nyStem);
+        ctx.lineTo(stemEndX + nxStem, stemEndY + nyStem);
+        ctx.closePath();
+        ctx.fill();
+
         break;
+
     }
 
     ctx.restore();
   }, []);
+
 
   const drawText = useCallback((ctx: CanvasRenderingContext2D, text: DrawingText) => {
     ctx.save();
