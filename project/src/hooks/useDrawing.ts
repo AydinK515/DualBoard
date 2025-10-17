@@ -1,5 +1,13 @@
 import { useState, useCallback, useRef } from 'react';
-import { DrawingState, DrawingElement, DrawingStroke, DrawingShape, DrawingText, DrawingImage, Point } from '../types/drawing';
+import {
+  DrawingState,
+  DrawingElement,
+  DrawingStroke,
+  DrawingShape,
+  DrawingText,
+  DrawingImage,
+  Point
+} from '../types/drawing';
 
 export const useDrawing = () => {
   const [drawingState, setDrawingState] = useState<DrawingState>({
@@ -28,7 +36,7 @@ export const useDrawing = () => {
   const updateElement = useCallback((id: string, updates: Partial<DrawingElement>) => {
     setDrawingState(prev => ({
       ...prev,
-      elements: prev.elements.map(el => 
+      elements: prev.elements.map(el =>
         el.id === id ? { ...el, ...updates } : el
       ),
     }));
@@ -62,7 +70,7 @@ export const useDrawing = () => {
         if ('startPoint' in element && 'endPoint' in element) {
           // For shapes, use proper geometric collision detection
           const shape = element as DrawingShape;
-          
+
           if (shape.type === 'rectangle') {
             // Check if point is within rectangle bounds + eraser radius
             const minX = Math.min(shape.startPoint.x, shape.endPoint.x);
@@ -72,57 +80,57 @@ export const useDrawing = () => {
             return !(point.x >= minX - eraseRadius && point.x <= maxX + eraseRadius &&
                      point.y >= minY - eraseRadius && point.y <= maxY + eraseRadius);
           }
-          
+
           if (shape.type === 'ellipse') {
             // Check if point is within ellipse + eraser radius
             const centerX = (shape.startPoint.x + shape.endPoint.x) / 2;
             const centerY = (shape.startPoint.y + shape.endPoint.y) / 2;
             const radiusX = Math.abs(shape.endPoint.x - shape.startPoint.x) / 2;
             const radiusY = Math.abs(shape.endPoint.y - shape.startPoint.y) / 2;
-            
+
             // Expand the ellipse by the eraser radius
             const expandedRadiusX = radiusX + eraseRadius;
             const expandedRadiusY = radiusY + eraseRadius;
-            
+
             // Check if point is within the expanded ellipse
             const normalizedX = (point.x - centerX) / expandedRadiusX;
             const normalizedY = (point.y - centerY) / expandedRadiusY;
             const distanceSquared = normalizedX * normalizedX + normalizedY * normalizedY;
-            
+
             return distanceSquared > 1; // Return true to keep (not erase), false to erase
           }
-          
+
           if (shape.type === 'line' || shape.type === 'arrow') {
             // Check distance from point to line segment
             const lineLength = Math.sqrt(
-              Math.pow(shape.endPoint.x - shape.startPoint.x, 2) + 
+              Math.pow(shape.endPoint.x - shape.startPoint.x, 2) +
               Math.pow(shape.endPoint.y - shape.startPoint.y, 2)
             );
-            
+
             if (lineLength === 0) {
               // Line is actually a point
               const distance = Math.sqrt(
-                Math.pow(point.x - shape.startPoint.x, 2) + 
+                Math.pow(point.x - shape.startPoint.x, 2) +
                 Math.pow(point.y - shape.startPoint.y, 2)
               );
               return distance > eraseRadius;
             }
-            
+
             // Calculate distance from point to line segment
-            const t = Math.max(0, Math.min(1, 
-              ((point.x - shape.startPoint.x) * (shape.endPoint.x - shape.startPoint.x) + 
-               (point.y - shape.startPoint.y) * (shape.endPoint.y - shape.startPoint.y)) / 
+            const t = Math.max(0, Math.min(1,
+              ((point.x - shape.startPoint.x) * (shape.endPoint.x - shape.startPoint.x) +
+               (point.y - shape.startPoint.y) * (shape.endPoint.y - shape.startPoint.y)) /
               (lineLength * lineLength)
             ));
-            
+
             const projectionX = shape.startPoint.x + t * (shape.endPoint.x - shape.startPoint.x);
             const projectionY = shape.startPoint.y + t * (shape.endPoint.y - shape.startPoint.y);
-            
+
             const distance = Math.sqrt(
-              Math.pow(point.x - projectionX, 2) + 
+              Math.pow(point.x - projectionX, 2) +
               Math.pow(point.y - projectionY, 2)
             );
-            
+
             return distance > eraseRadius;
           }
         }
@@ -138,7 +146,7 @@ export const useDrawing = () => {
 
   const startDrawing = useCallback((point: Point) => {
     isDrawingRef.current = true;
-    
+
     // Save state before any drawing operation
     saveToUndoStack();
 
@@ -156,6 +164,7 @@ export const useDrawing = () => {
     } else if (drawingState.currentTool === 'eraser') {
       eraseAtPoint(point);
     } else if (['rectangle', 'ellipse', 'line', 'arrow'].includes(drawingState.currentTool)) {
+      const isArrow = drawingState.currentTool === 'arrow';
       const newShape: DrawingShape = {
         id: `shape-${Date.now()}-${Math.random()}`,
         type: drawingState.currentTool as DrawingShape['type'],
@@ -164,6 +173,11 @@ export const useDrawing = () => {
         color: drawingState.currentColor,
         width: drawingState.currentWidth,
         isComplete: false,
+        // MINIMAL change: include arrow base sizes when creating an arrow so renderer can scale properly
+        ...(isArrow ? {
+          arrowBaseHeadLength: 12, // px at reference font size (reference = 16)
+          arrowBaseShaftWidth: drawingState.currentWidth, // base shaft width at reference font size
+        } : {}),
       };
       currentShapeRef.current = newShape;
       addElement(newShape);
@@ -213,8 +227,8 @@ export const useDrawing = () => {
 
   const clearCanvas = useCallback(() => {
     saveToUndoStack();
-    setDrawingState(prev => ({ 
-      ...prev, 
+    setDrawingState(prev => ({
+      ...prev,
       elements: []
     }));
   }, [saveToUndoStack]);
@@ -222,11 +236,11 @@ export const useDrawing = () => {
   const undo = useCallback(() => {
     setDrawingState(prev => {
       if (prev.undoStack.length === 0) return prev;
-      
+
       const previousState = prev.undoStack[prev.undoStack.length - 1];
       const newUndoStack = prev.undoStack.slice(0, -1);
       const newRedoStack = [...prev.redoStack, prev.elements];
-      
+
       return {
         ...prev,
         elements: previousState,
@@ -239,11 +253,11 @@ export const useDrawing = () => {
   const redo = useCallback(() => {
     setDrawingState(prev => {
       if (prev.redoStack.length === 0) return prev;
-      
+
       const nextState = prev.redoStack[prev.redoStack.length - 1];
       const newRedoStack = prev.redoStack.slice(0, -1);
       const newUndoStack = [...prev.undoStack, prev.elements];
-      
+
       return {
         ...prev,
         elements: nextState,

@@ -159,6 +159,7 @@ export const Canvas = forwardRef<CanvasRef, CanvasProps>(({
         ctx.stroke();
         break;
 
+
       case 'arrow':
         const { startPoint: s, endPoint: t } = shape;
         const dx = t.x - s.x;
@@ -171,12 +172,13 @@ export const Canvas = forwardRef<CanvasRef, CanvasProps>(({
         const ux = Math.cos(angle);
         const uy = Math.sin(angle);
 
-        const thickness = Math.max(6, shape.width);
+        const thickness = shape.width;
         const half = thickness / 2;
 
-        const baseLen = Math.max(18, shape.width * 3);
+        // Scale all dimensions proportionally to thickness
+        const baseLen = thickness * 3;
         const armLen = baseLen * 1.1; 
-        const forwardExt = baseLen * 0.17;
+        const forwardExt = baseLen * 0.167;
 
         const angles = [angle + Math.PI / 4, angle - Math.PI / 4];
 
@@ -209,7 +211,7 @@ export const Canvas = forwardRef<CanvasRef, CanvasProps>(({
         drawArm(t.x, t.y, angles[upwardIndex], armLen * 1, forwardExt); // upward/extended arm
         drawArm(t.x, t.y, angles[1 - upwardIndex], armLen * 0.85);           // other arm slightly shorter
 
-        const stemTrim = Math.min(baseLen * 0.18, 12);
+        const stemTrim = baseLen * 0.18;
         const stemEndX = t.x - ux * stemTrim;
         const stemEndY = t.y - uy * stemTrim;
 
@@ -225,7 +227,6 @@ export const Canvas = forwardRef<CanvasRef, CanvasProps>(({
         ctx.fill();
 
         break;
-
     }
 
     ctx.restore();
