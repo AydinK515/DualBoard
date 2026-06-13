@@ -1,12 +1,30 @@
-Copyright © 2025 DualBoard
+Business Source License 1.1
 
-This source code is provided for reference only. You may view and read the code for educational or personal understanding purposes. However, you **may not**:
+## Parameters
 
-- Copy, modify, or create derivative works
-- Distribute the code or any modified versions
-- Use the code in any commercial or non-commercial projects
-- Claim the code or its derivatives as your own
+Licensor: DualBoard
 
-All rights are reserved.
+Licensed Work: DualBoard, including this repository and its related project files.
 
-If you would like to use this project beyond what is permitted above, please contact the author for permission.
+Additional Use Grant: Non-commercial use, learning, academic study, and code review are permitted.
+
+Change Date: June 13, 2030
+
+Change License: Apache License, Version 2.0
+
+## Terms
+
+The Licensed Work is provided under the terms of the Business Source License,
+version 1.1.
+
+Use Limitation: The Licensed Work may not be used in a production environment or
+for any commercial purpose, including as part of a hosted or distributed service,
+without the Licensor's prior written permission.
+
+After the Change Date, the Licensed Work will automatically convert to the Change
+License, allowing broader usage under the Apache License 2.0.
+
+Full text of the Business Source License 1.1:
+https://mariadb.com/bsl11
+
+SPDX-License-Identifier: BUSL-1.1

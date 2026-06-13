@@ -1,25 +1,73 @@
-# DualBoard - Split-Screen Whiteboard for Face-to-Face Collaboration
+# DualBoard
 
-### Purpose & Goal:
-DualBoard solves a common problem in face-to-face tutoring and teaching scenarios. When an instructor sits across from a student and draws on a traditional whiteboard or tablet, the student sees everything upside-down and backwards, making it difficult to follow along.
+DualBoard is a split-screen whiteboard built for face-to-face tutoring, teaching,
+and visual explanation. The core idea is simple: one person draws on their side
+of the screen, and the other side shows a rotated mirrored view so the person
+sitting across the table can read it normally.
 
-### How It Works:
+## What It Does
 
-The tutor draws on the bottom canvas (Editor View) using their mouse, stylus, or touch input
-The bottom canvas (Student View) automatically displays a 180-degree rotated mirror of everything drawn above
-This means when the tutor writes "HELLO" normally, the student sees "HELLO" right-side up from their perspective
-### Key Features:
+- Provides two synchronized canvas views: an editor view and a rotated student
+  view.
+- Supports mouse, touch, and stylus drawing.
+- Includes common whiteboard tools such as pen, eraser, brush sizing, color
+  selection, undo, redo, clear, and export.
+- Lets the user flip which side of the screen is the active editor.
+- Includes fullscreen handling for in-person tablet or laptop use.
+- Provides a simple landing page, privacy policy, terms page, and feedback/help
+  modal around the whiteboard experience.
 
-- Real-time mirroring with zero delay
-- Full drawing toolkit (pen, eraser, brush sizes, undo/redo)
-- Touch, stylus, and mouse support
-- Export drawings as PNG files
-- Clean, professional interface suitable for educational environments
-### Use Cases:
+## Why I Built It
 
-- Math tutoring (equations, graphs, problem solving)
-- Language learning (writing practice, character formation)
-- Art instruction
-- Technical drawing and diagrams
-- Any scenario where visual instruction needs to be shared face-to-face
-- The app eliminates the need to physically rotate devices or awkwardly position screens, making the tutoring experience more natural and effective for both parties.
+When a tutor sits across from a student and writes on a tablet or shared screen,
+the writing is often upside down from the student's perspective. DualBoard solves
+that by keeping the instructor's drawing experience normal while automatically
+rotating the mirrored view for the other person.
+
+## Tech Stack
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- HTML Canvas
+- Lucide React icons
+- PostHog analytics
+
+## Code To Review
+
+- `project/src/pages/WhiteboardPage.tsx` - main whiteboard layout, feedback modal,
+  canvas pairing, toolbar placement, fullscreen flow, and export action.
+- `project/src/components/Canvas.tsx` - canvas rendering and interaction surface.
+- `project/src/hooks/useDrawing.ts` - drawing state, tools, undo/redo, and role
+  flipping logic.
+- `project/src/hooks/useCanvasInteractions.ts` - pan/zoom style canvas interaction
+  state.
+- `project/src/components/Toolbar.tsx` - drawing controls and responsive toolbar
+  behavior.
+
+## Project Structure
+
+```text
+project/
+  src/
+    components/   Reusable whiteboard UI and canvas components
+    hooks/        Drawing, fullscreen, and canvas interaction logic
+    pages/        Landing page, whiteboard page, terms, and privacy policy
+    types/        Drawing-related TypeScript types
+    utils/        Export helpers
+```
+
+## Running Locally
+
+```bash
+cd project
+npm install
+npm run dev
+```
+
+## License
+
+This project is licensed under the Business Source License 1.1. You may view and
+review the code, but production or commercial use requires prior written
+permission. See `license.md` for details.
