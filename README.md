@@ -34,6 +34,21 @@ rotating the mirrored view for the other person.
 - Lucide React icons
 - PostHog analytics
 
+<<<<<<< Updated upstream
+=======
+## Key Files
+
+- `project/src/pages/WhiteboardPage.tsx` - main whiteboard layout, feedback modal,
+  canvas pairing, toolbar placement, fullscreen flow, and export action.
+- `project/src/components/Canvas.tsx` - canvas rendering and interaction surface.
+- `project/src/hooks/useDrawing.ts` - drawing state, tools, undo/redo, and role
+  flipping logic.
+- `project/src/hooks/useCanvasInteractions.ts` - pan/zoom style canvas interaction
+  state.
+- `project/src/components/Toolbar.tsx` - drawing controls and responsive toolbar
+  behavior.
+
+>>>>>>> Stashed changes
 ## Project Structure
 
 ```text
