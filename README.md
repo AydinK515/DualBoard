@@ -1,5 +1,14 @@
 # DualBoard
 
+[![React](https://img.shields.io/badge/React-18-149eca?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-5.4-646cff?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06b6d4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![HTML Canvas](https://img.shields.io/badge/HTML_Canvas-Rendering-e34f26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API)
+[![Lucide](https://img.shields.io/badge/Lucide_React-Icons-f56565?style=for-the-badge&logo=lucide&logoColor=white)](https://lucide.dev/)
+[![PostHog](https://img.shields.io/badge/PostHog-Analytics-f54e00?style=for-the-badge&logo=posthog&logoColor=white)](https://posthog.com/)
+[![npm](https://img.shields.io/badge/npm-Package_Manager-cb3837?style=for-the-badge&logo=npm&logoColor=white)](https://www.npmjs.com/)
+
 DualBoard is a split-screen whiteboard built for face-to-face tutoring, teaching,
 and visual explanation. The core idea is simple: one person draws on their side
 of the screen, and the other side shows a rotated mirrored view so the person
@@ -34,8 +43,6 @@ rotating the mirrored view for the other person.
 - Lucide React icons
 - PostHog analytics
 
-<<<<<<< Updated upstream
-=======
 ## Key Files
 
 - `project/src/pages/WhiteboardPage.tsx` - main whiteboard layout, feedback modal,
@@ -48,7 +55,6 @@ rotating the mirrored view for the other person.
 - `project/src/components/Toolbar.tsx` - drawing controls and responsive toolbar
   behavior.
 
->>>>>>> Stashed changes
 ## Project Structure
 
 ```text
