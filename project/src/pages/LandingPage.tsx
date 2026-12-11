@@ -17,18 +17,6 @@ export const LandingPage: React.FC = () => {
                 <p className="text-sm text-gray-600">Face-to-Face Collaboration</p>
               </div>
             </div>
-
-            {/* Right side: Blog link */}
-            <div>
-              <a
-                href="https://blog.dualboard.app"
-                target="_self"
-                rel="noopener noreferrer"
-                className="text-gray-700 hover:text-blue-600 font-medium transition"
-              >
-                Blog
-              </a>
-            </div>
           </div>
         </div>
       </header>
@@ -254,14 +242,6 @@ export const LandingPage: React.FC = () => {
               <Link to="/privacy" className="text-gray-300 hover:text-white text-sm">
                 Privacy Policy
               </Link>
-              <a
-                href="https://blog.dualboard.app"
-                target="_self"
-                rel="noopener noreferrer"
-                className="text-gray-300 hover:text-white text-sm"
-              >
-                Blog
-              </a>
             </div>
           </div>
         </div>
